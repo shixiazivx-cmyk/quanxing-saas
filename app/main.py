@@ -1,0 +1,15 @@
+from fastapi import FastAPI
+from app.routers import auth
+from app.database import engine
+from app.models.user import Base
+
+app = FastAPI(title="Doc Audit SaaS API")
+
+# 把刚才写的 auth 路由挂载进来
+app.include_router(auth.router)
+
+@app.on_event("startup")
+async def init_db():
+    # 启动时自动去数据库里创建表（如果不存在的话）
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
