@@ -1,12 +1,14 @@
 from fastapi import FastAPI
-from app.routers import auth
+from app.routers import auth, documents  # 1. 这里把 documents 加进来
 from app.database import engine
 from app.models.user import Base
 
 app = FastAPI(title="Doc Audit SaaS API")
 
-# 把刚才写的 auth 路由挂载进来
+# 2. 挂载 auth 路由
 app.include_router(auth.router)
+# 3. 挂载 documents 路由
+app.include_router(documents.router)
 
 @app.on_event("startup")
 async def init_db():
