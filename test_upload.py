@@ -1,22 +1,21 @@
 import requests
 import os
 
-# 你的 Token
-TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidGVuYW50X2lkIjoyLCJleHAiOjE3OTUzNTQ4MjZ9.WcSoF-mcb3me169O79g7ktJt50aQD8Bs0BV9czpPEzI"
+TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidGVuYW50X2lkIjoyLCJleHAiOjE3OTU0NDQyNjl9.ejouDFRMjKZGy2Ez8_hDtj9xDMWMhwj834SsuGH_bkk"
 
 url = "http://127.0.0.1:8000/documents/upload"
 headers = {
     "Authorization": f"Bearer {TOKEN}"
 }
 
-# 1. 确认桌面上到底有没有这个文件（这里假设你桌面上确实有个叫 test.txt 的文件）
+# 确保路径和真实文件完全一致
 file_path = "C:/Users/23995/Desktop/test.txt" 
 
-# 2. 让代码自己提取真实文件名，千万别手敲了
+# 自动获取真实的文件名（比如 test.txt）
 file_name = os.path.basename(file_path)
 
 with open(file_path, "rb") as f:
-    # 3. 使用真实的 file_name，并告诉服务器这是纯文本 (text/plain)
+    # 使用真实的 file_name 和 text/plain 类型
     files = {"file": (file_name, f, "text/plain")}
     response = requests.post(url, headers=headers, files=files)
 

@@ -3,6 +3,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     database_url: str
     jwt_secret: str
+    zhipu_api_key: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 

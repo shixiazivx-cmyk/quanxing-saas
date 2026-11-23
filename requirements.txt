@@ -9,3 +9,7 @@ python-multipart
 pytest
 httpx
 python-multipart
+pgvector
+zhipuai
+requests
+sniffio
