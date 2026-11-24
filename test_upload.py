@@ -1,7 +1,7 @@
 import requests
 import os
 
-TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidGVuYW50X2lkIjoyLCJleHAiOjE3OTU0NDQyNjl9.ejouDFRMjKZGy2Ez8_hDtj9xDMWMhwj834SsuGH_bkk"
+TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidGVuYW50X2lkIjoyLCJleHAiOjE3OTU1Mjg0ODl9._2lzcULvQ2K1F1y7cSprRvwqMPHF9PAIphBROp87QXc"
 
 url = "http://127.0.0.1:8000/documents/upload"
 headers = {
