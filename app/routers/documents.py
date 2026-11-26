@@ -2,11 +2,17 @@ from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 import os
 import shutil
+import asyncio  # 新增：用于异步休眠
 from app.database import get_session
 from app.models.user import User, Document
 from app.core.security import get_current_user
-# 导入刚才写好的 RAG 服务
-from app.services.rag_service import extract_text_from_txt, chunk_text, get_embedding
+from app.services.rag_service import (
+    extract_text_from_txt, 
+    extract_text_from_pdf, 
+    extract_text_from_docx, 
+    chunk_text, 
+    get_embedding
+)
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -29,36 +35,50 @@ async def upload_document(
     with open(file_location, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
+    # 3. 根据后缀调用不同的解析函数
     text_content = ""
-    embedding_vector = None
-    
-    # 3. 如果是 TXT，解析并向量化（目前仅支持 TXT，PDF 以后再弄）
-    if file.filename.endswith('.txt'):
-        try:
-            # 读取全文
+    try:
+        if file.filename.endswith('.txt'):
             text_content = extract_text_from_txt(file_location)
-            # 切分文本（目前只要第一块做向量化测试）
-            chunks = chunk_text(text_content)
-            if chunks:
-                embedding_vector = await get_embedding(chunks[0])
-        except Exception as e:
-            raise HTTPException(500, f"Text processing failed: {str(e)}")
+        elif file.filename.endswith('.pdf'):
+            text_content = extract_text_from_pdf(file_location)
+        elif file.filename.endswith('.docx'):
+            text_content = extract_text_from_docx(file_location)
+    except Exception as e:
+        raise HTTPException(500, f"文件解析失败: {str(e)}")
 
-    # 4. 写入数据库
-    doc_record = Document(
-        tenant_id=current_user.tenant_id,
-        filename=file.filename,
-        file_path=file_location,
-        content=text_content,
-        embedding=embedding_vector
-    )
-    session.add(doc_record)
+    if not text_content.strip():
+        raise HTTPException(400, "无法从该文件中提取有效文本，请检查文件是否损坏或为纯图片扫描件。")
+
+    # 4. 核心：把长文本切分成多个小块
+    chunks = chunk_text(text_content)
+    chunks_count = 0
+    
+    # 5. 遍历每一个小块，生成向量并独立入库
+    for i, chunk in enumerate(chunks):
+        if not chunk.strip():
+            continue
+            
+        embedding_vector = await get_embedding(chunk)
+        
+        doc_record = Document(
+            tenant_id=current_user.tenant_id,
+            filename=f"{file.filename} (块 {i+1})", 
+            file_path=file_location,
+            content=chunk, 
+            embedding=embedding_vector 
+        )
+        session.add(doc_record)
+        chunks_count += 1
+        
+        # 新增：每次请求后强制休息 0.5 秒，防止网络拥堵或代理拒绝连接
+        await asyncio.sleep(0.5)
+        
     await session.commit()
 
-    # 5. 返回结果（给前端看提取长度和向量维度）
+    # 6. 返回结果
     return {
-        "message": "File uploaded and processed successfully", 
+        "message": f"File processed successfully into {chunks_count} chunks", 
         "filename": file.filename,
-        "text_length": len(text_content),
-        "vector_dimension": len(embedding_vector) if embedding_vector else 0
+        "chunks_count": chunks_count
     }

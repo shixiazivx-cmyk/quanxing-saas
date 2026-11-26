@@ -1,22 +1,30 @@
 import requests
 import os
 
-TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidGVuYW50X2lkIjoyLCJleHAiOjE3OTU1Mjg0ODl9._2lzcULvQ2K1F1y7cSprRvwqMPHF9PAIphBROp87QXc"
+# 填入你最新的 Token（旧的可能过期了，建议重新登录获取）
+TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidGVuYW50X2lkIjoyLCJleHAiOjE3OTU3MDM1Mjh9.arMDPkRWDuOb1uaOJz4m60RRw4fpKyH-qoHELFD6gew"
 
 url = "http://127.0.0.1:8000/documents/upload"
 headers = {
     "Authorization": f"Bearer {TOKEN}"
 }
 
-# 确保路径和真实文件完全一致
-file_path = "C:/Users/23995/Desktop/test.txt" 
+# 1. 真实文件路径
+file_path = r"C:\Users\23995\Desktop\选集第一卷.docx" 
 
-# 自动获取真实的文件名（比如 test.txt）
+# 2. 自动获取真实的文件名
 file_name = os.path.basename(file_path)
 
+# 3. 先打开文件，再构建 files 字典发请求
 with open(file_path, "rb") as f:
-    # 使用真实的 file_name 和 text/plain 类型
-    files = {"file": (file_name, f, "text/plain")}
+    # 使用真实的 file_name，并把文件类型改为 Word 的标准类型
+    files = {
+        "file": (
+            file_name, 
+            f, 
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
+    }
     response = requests.post(url, headers=headers, files=files)
 
 print("状态码:", response.status_code)

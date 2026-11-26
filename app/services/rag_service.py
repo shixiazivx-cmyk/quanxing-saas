@@ -3,6 +3,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models.user import Document
+from pypdf import PdfReader
+import docx
 
 # 初始化智谱客户端
 client = ZhipuAI(api_key=settings.zhipu_api_key)
@@ -79,3 +81,26 @@ async def generate_answer(query: str, context_docs: list) -> str:
     except Exception as e:
         print(f"❌ 大模型生成报错: {e}")
         return "抱歉，大模型服务暂时不可用，请稍后再试。"
+def extract_text_from_pdf(file_path: str) -> str:
+    """读取 PDF 文件内容"""
+    text = ""
+    try:
+        reader = PdfReader(file_path)
+        for page in reader.pages:
+            page_text = page.extract_text()
+            if page_text:
+                text += page_text + "\n"
+    except Exception as e:
+        print(f"PDF解析报错: {e}")
+    return text
+
+def extract_text_from_docx(file_path: str) -> str:
+    """读取 Word 文件内容"""
+    text = ""
+    try:
+        doc = docx.Document(file_path)
+        for para in doc.paragraphs:
+            text += para.text + "\n"
+    except Exception as e:
+        print(f"Word解析报错: {e}")
+    return text

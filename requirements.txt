@@ -13,3 +13,5 @@ pgvector
 zhipuai
 requests
 sniffio
+pypdf
+python-docx
