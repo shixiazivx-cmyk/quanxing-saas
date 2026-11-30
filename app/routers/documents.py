@@ -13,6 +13,7 @@ from app.services.rag_service import (
     chunk_text, 
     get_embedding
 )
+from sqlalchemy import select
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -82,3 +83,13 @@ async def upload_document(
         "filename": file.filename,
         "chunks_count": chunks_count
     }
+@router.get("/list")
+async def list_documents(
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session)
+):
+    """获取当前租户已上传的文档列表（去重后的文件名）"""
+    stmt = select(Document.filename).where(Document.tenant_id == current_user.tenant_id).distinct()
+    result = await session.execute(stmt)
+    filenames = result.scalars().all()
+    return {"documents": filenames}

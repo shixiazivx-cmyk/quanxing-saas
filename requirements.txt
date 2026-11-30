@@ -15,3 +15,4 @@ requests
 sniffio
 pypdf
 python-docx
+streamlit
