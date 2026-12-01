@@ -13,3 +13,5 @@ uploads/
 
 # 测试脚本（测完可以删，或者加进来）
 test_db.py
+test_upload.py
+test_chat.py
