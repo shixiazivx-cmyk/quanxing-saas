@@ -16,19 +16,23 @@ if "token" not in st.session_state:
     st.session_state.token = None
 if "email" not in st.session_state:
     st.session_state.email = None
+if "show_register" not in st.session_state:
+    st.session_state.show_register = False
 
 # ================= 左侧侧边栏（登录与控制台） =================
 with st.sidebar:
     st.title("🍀 全幸 SaaS 控制台")
     st.markdown("---")
     
-    # 1. 未登录状态：显示登录表单
+    # 1. 未登录状态：显示登录/注册表单
     if st.session_state.token is None:
         st.subheader("账号登录")
         email = st.text_input("邮箱", placeholder="test2@test.com")
         password = st.text_input("密码", type="password", placeholder="123456")
         
         col1, col2 = st.columns(2)
+        
+        # 登录逻辑
         if col1.button("登录", use_container_width=True):
             response = requests.post(
                 f"{API_BASE_URL}/auth/login",
@@ -37,13 +41,39 @@ with st.sidebar:
             if response.status_code == 200:
                 st.session_state.token = response.json()["access_token"]
                 st.session_state.email = email
+                st.session_state.show_register = False # 登录成功关闭注册页
                 st.success("登录成功！")
                 st.rerun()
             else:
                 st.error("登录失败，请检查账号密码。")
                 
+        # 切换注册表单逻辑
         if col2.button("注册新账号", use_container_width=True):
-            st.info("演示版本暂不开放注册，请使用测试账号登录。")
+            st.session_state.show_register = not st.session_state.show_register
+            st.rerun()
+
+        # 如果用户点击了注册，展示注册表单
+        if st.session_state.show_register:
+            st.markdown("---")
+            st.subheader("📝 注册新租户")
+            reg_email = st.text_input("注册邮箱", key="reg_email", placeholder="例如：boss@company.com")
+            reg_password = st.text_input("设置密码", type="password", key="reg_password")
+            reg_tenant = st.text_input("公司/团队名称", key="reg_tenant", placeholder="例如：全幸科技有限公司")
+            
+            if st.button("确认注册", use_container_width=True):
+                if not reg_email or not reg_password or not reg_tenant:
+                    st.warning("请填写完整的注册信息。")
+                else:
+                    response = requests.post(
+                        f"{API_BASE_URL}/auth/register",
+                        json={"email": reg_email, "password": reg_password, "tenant_name": reg_tenant}
+                    )
+                    if response.status_code == 200:
+                        st.success("🎉 注册成功！请在上方使用新账号登录。")
+                        st.session_state.show_register = False
+                        st.rerun()
+                    else:
+                        st.error(f"注册失败：{response.json().get('detail', '未知错误')}")
 
     # 2. 已登录状态：显示文档上传区
     else:
@@ -87,7 +117,8 @@ with st.sidebar:
         if st.button("退出登录", use_container_width=True):
             st.session_state.token = None
             st.session_state.email = None
-            st.session_state.messages = [] # 退出时清空聊天记录
+            st.session_state.messages = []
+            st.session_state.show_register = False
             st.rerun()
 
 # ================= 右侧主界面（聊天区） =================
