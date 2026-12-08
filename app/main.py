@@ -4,6 +4,15 @@ from app.database import engine
 from app.models.user import Base
 
 app = FastAPI(title="Doc Audit SaaS API")
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], 
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # 2. 挂载 auth 路由
 app.include_router(auth.router)
