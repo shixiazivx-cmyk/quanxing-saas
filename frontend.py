@@ -1,6 +1,7 @@
 import streamlit as st
 import requests
-
+import os
+# 优先读取云端配置的环境变量，如果没有（比如在本地跑），就默认连本地
 # ================= 页面全局配置 =================
 st.set_page_config(
     page_title="全幸 - 企业级智能文档审计平台",
@@ -9,7 +10,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-API_BASE_URL = "http://127.0.0.1:8000"
+API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
 
 # ================= 状态管理 =================
 if "token" not in st.session_state:
