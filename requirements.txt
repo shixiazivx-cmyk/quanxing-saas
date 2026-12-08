@@ -16,3 +16,5 @@ sniffio
 pypdf
 python-docx
 streamlit
+email-validator
+pydantic[email]
